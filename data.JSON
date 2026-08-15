@@ -1,0 +1,21 @@
+{
+  "selected_palette": "blue",
+  "streak_days": 3,
+  "weekly_minutes": 0,
+  "timer_minutes": 25,
+  "break_minutes": 5,
+  "goals": [
+    {
+      "text": "",
+      "done": false
+    },
+    {
+      "text": "",
+      "done": false
+    },
+    {
+      "text": "",
+      "done": false
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Buddy</title>
+    <!-- url_for("static", ...) lets Flask find the CSS file automatically -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<!-- The data-palette attribute controls which colour theme is active.
+     style.css reads this to pick the right set of CSS variables.
+     Every page needs this, since every page shows the coloured title
+     and background, so it lives here instead of in each page file. -->
+<body data-palette="{{ selected_palette }}">
+
+    <!-- ===== TOP BAR (shared across all 3 pages) ===== -->
+    <header class="top-bar">
+        <!-- top_bar_left / top_bar_right are "blocks", gaps that child
+             pages can fill in. Home page puts the weekly time on the
+             right. Timer and Reflection pages can leave these empty
+             or put something else there. -->
+        <div class="top-bar-side">{% block top_bar_left %}{% endblock %}</div>
+        <h1>Study Buddy</h1>
+        <div class="top-bar-side">{% block top_bar_right %}{% endblock %}</div>
+    </header>
+
+    <!-- content is the big block where each page's actual body goes -->
+    {% block content %}{% endblock %}
+
+</body>
+</html>

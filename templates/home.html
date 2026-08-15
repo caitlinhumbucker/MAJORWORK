@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block top_bar_right %}
+<p class="weekly-time">Time Studied this week: {{ weekly_minutes }} minutes</p>
+{% endblock %}
+
+{% block content %}
+    <div class="panel-row">
+
+        <!-- ===== CUSTOMISATION PANEL ===== -->
+        <section class="panel">
+            <h2>Customisation</h2>
+            <div class="panel-inner">
+                {% for palette in palettes %}
+                <div class="swatch-group">
+                    <div class="swatch swatch-{{ palette }}"></div>
+                    <a href="{{ url_for('select_palette', palette_name=palette) }}"
+                       class="button {% if palette == selected_palette %}button-active{% endif %}">
+                        Select
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ===== TIMER PANEL ===== -->
+        <section class="panel">
+            <h2>Timer</h2>
+            <div class="panel-inner">
+                {% for label, study_min, break_min in presets %}
+                    {% if loop.first %}
+                        <h3>{{ label }}</h3>
+                    {% elif label == "Extended Focus" and loop.index == 2 %}
+                        <h3>Extended Focus Presets</h3>
+                    {% endif %}
+                    <div class="preset-row">
+                        <p>{{ study_min }} Min Timer<br>{{ break_min }} Min Break</p>
+                        <a href="{{ url_for('start_timer', study_minutes=study_min, break_minutes=break_min) }}"
+                           class="button button-start">START</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ===== THIRD COLUMN: Goal Setting stacked above Streak ===== -->
+        <div class="column-stack">
+            <section class="panel goal-panel">
+                <h2>Goal Setting</h2>
+                <div class="panel-inner">
+                    {% for goal in goals %}
+                    <form action="{{ url_for('edit_goal', goal_id=loop.index0) }}" method="post" class="goal-row">
+                        <input type="text" name="goal_text" value="{{ goal.text }}" placeholder="Enter a goal...">
+                        <a href="{{ url_for('toggle_goal', goal_id=loop.index0) }}"
+                           class="icon-button {% if goal.done %}icon-done{% else %}icon-not-done{% endif %}">
+                            {% if goal.done %}&#10004;{% else %}&#10006;{% endif %}
+                        </a>
+                        <button type="submit" class="icon-button icon-edit">&#9998;</button>
+                    </form>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- ===== STREAK PANEL ===== -->
+            <section class="panel streak-panel">
+                <h2>Streak</h2>
+                <p class="streak-count">{{ streak_days }} Days &#128293;</p>
+            </section>
+        </div>
+
+    </div>
+{% endblock %}

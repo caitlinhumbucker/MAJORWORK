@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="panel-row">
+
+        <!-- ===== GOALS PANEL ===== -->
+        <section class="panel timer-goals-panel">
+            <h2>Goals</h2>
+            <div class="panel-inner">
+                <p class="active-goal-text">
+                    {% if active_goal %}{{ active_goal }}{% else %}No active goal set{% endif %}
+                </p>
+            </div>
+        </section>
+
+        <!-- ===== TIMER PANEL: clock, quote, and the small controls in the corner ===== -->
+        <section class="panel timer-display-panel">
+            <div class="timer-center">
+                <p id="timer-mode-label" class="timer-mode-label">Study Time</p>
+                <p id="timer-clock" class="timer-clock">00:00:00</p>
+                <p class="quote-text">{{ quote }}</p>
+            </div>
+
+            <div class="timer-bottom-row">
+                <a href="{{ url_for('home') }}" class="button timer-small-button">Exit</a>
+            </div>
+        </section>
+
+    </div>
+
+    <!--
+        This hidden div is how Python hands the study/break minutes over
+        to JavaScript. Python renders the real numbers into these
+        data-* attributes when the page loads, then timer.js reads
+        them with JavaScript to know how long each countdown should be.
+    -->
+    <div id="timer-data"
+         data-study-minutes="{{ study_minutes }}"
+         data-break-minutes="{{ break_minutes }}"
+         style="display: none;"></div>
+
+    <script src="{{ url_for('static', filename='timer.js') }}"></script>
+{% endblock %}

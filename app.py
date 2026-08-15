@@ -1,0 +1,135 @@
+"""
+Study Buddy - Home Page Backend
+--------------------------------
+This file uses Flask (a Python web framework) to serve the pages and
+handle button clicks (selecting a colour palette, editing a goal,
+starting a timer preset, and so on).
+"""
+
+from flask import Flask, render_template, request, redirect, url_for
+import json
+import os
+import random
+
+app = Flask(__name__)
+
+DATA_FILE = os.path.join(os.path.dirname(__file__), "data.json")
+QUOTES_FILE = os.path.join(os.path.dirname(__file__), "quotes.txt")
+
+# Colour palettes available from the storyboard.
+PALETTES = ["purple", "amber", "blue"]
+
+# Timer presets shown on the home page: (label, study minutes, break minutes)
+PRESETS = [
+    ("Pomodoro", 25, 5),
+    ("Extended Focus", 40, 8),
+    ("Extended Focus", 60, 10),
+    ("Extended Focus", 120, 15),
+]
+
+
+def load_data():
+    """Read the saved app data from data.json."""
+    with open(DATA_FILE, "r") as f:
+        return json.load(f)
+
+
+def save_data(data):
+    """Write the app data back to data.json."""
+    with open(DATA_FILE, "w") as f:
+        json.dump(data, f, indent=2)
+
+
+def load_random_quote():
+    """Read quotes.txt and return one random line from it."""
+    with open(QUOTES_FILE, "r") as f:
+        quotes = [line.strip() for line in f if line.strip()]
+    if not quotes:
+        return "Keep going, you've got this."
+    return random.choice(quotes)
+
+
+def get_active_goal(goals):
+    """Return the text of the first goal that isn't marked done yet."""
+    for goal in goals:
+        if not goal["done"] and goal["text"]:
+            return goal["text"]
+    return None
+
+
+@app.route("/")
+def home():
+    """Home page: shows streak, weekly time, goals, palette and timer presets."""
+    data = load_data()
+    return render_template(
+        "home.html",
+        streak_days=data["streak_days"],
+        weekly_minutes=data["weekly_minutes"],
+        goals=data["goals"],
+        palettes=PALETTES,
+        selected_palette=data["selected_palette"],
+        presets=PRESETS,
+    )
+
+
+@app.route("/select-palette/<palette_name>")
+def select_palette(palette_name):
+    """Called when the user taps 'Select' under a colour swatch."""
+    if palette_name in PALETTES:
+        data = load_data()
+        data["selected_palette"] = palette_name
+        save_data(data)
+    return redirect(url_for("home"))
+
+
+@app.route("/edit-goal/<int:goal_id>", methods=["POST"])
+def edit_goal(goal_id):
+    """Called when the user submits new text for one of the 3 goal slots."""
+    new_text = request.form.get("goal_text", "").strip()
+    data = load_data()
+    if 0 <= goal_id < len(data["goals"]):
+        data["goals"][goal_id]["text"] = new_text
+        data["goals"][goal_id]["done"] = False  # editing a goal resets it to not done
+        save_data(data)
+    return redirect(url_for("home"))
+
+
+@app.route("/toggle-goal/<int:goal_id>")
+def toggle_goal(goal_id):
+    """Called when the user taps the tick/cross icon to mark a goal done or not done."""
+    data = load_data()
+    if 0 <= goal_id < len(data["goals"]):
+        data["goals"][goal_id]["done"] = not data["goals"][goal_id]["done"]
+        save_data(data)
+    return redirect(url_for("home"))
+
+
+@app.route("/start-timer/<int:study_minutes>/<int:break_minutes>")
+def start_timer(study_minutes, break_minutes):
+    """
+    Called when the user taps START on a preset.
+    Saves the chosen duration, then sends them to the timer page.
+    """
+    data = load_data()
+    data["timer_minutes"] = study_minutes
+    data["break_minutes"] = break_minutes
+    save_data(data)
+    return redirect(url_for("timer_page"))
+
+
+@app.route("/timer")
+def timer_page():
+    """Timer page: shows the countdown, the active goal, and a motivational quote."""
+    data = load_data()
+    return render_template(
+        "timer.html",
+        study_minutes=data["timer_minutes"],
+        break_minutes=data["break_minutes"],
+        active_goal=get_active_goal(data["goals"]),
+        quote=load_random_quote(),
+        selected_palette=data["selected_palette"],
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0", port=5000)
