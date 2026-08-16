@@ -1,24 +1,16 @@
-/* ============================================
-   COLOUR VARIABLES
-   Each palette below is a set of CSS variables.
-   body[data-palette="..."] switches which set is active,
-   so the rest of the CSS only needs to reference var(--accent) etc,
-   never a specific colour, once for each palette.
-   ============================================ */
-
 body[data-palette="purple"] {
     --accent: #3b4a9e;
-    --accent-light: #b7b3e0;
+    --bg: #e6e0f8;
 }
 
-body[data-palette="amber"] {
-    --accent: #7a4a1e;
-    --accent-light: #e0b97a;
+body[data-palette="yellow"] {
+    --accent: #a67c00;
+    --bg: #fff3d6;
 }
 
 body[data-palette="blue"] {
     --accent: #274a8c;
-    --accent-light: #a9d1f0;
+    --bg: #cfe3f7;
 }
 
 /* ============================================
@@ -27,16 +19,16 @@ body[data-palette="blue"] {
 
 * {
     box-sizing: border-box;
-    font-family: "Georgia", serif;
+    font-family: "Georgia", serif; /* placeholder font, swap for your chosen one */
 }
 
 body {
     margin: 0;
     padding: 24px;
-    background-color: #cfe3f7;
+    background-color: var(--bg);
     min-height: 100vh;
     display: flex;
-    flex-direction: column;
+    flex-direction: column; /* top bar, then panel-row stacked below it */
 }
 
 /* ============================================
@@ -45,7 +37,7 @@ body {
 
 .top-bar {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr auto 1fr; /* left side | title | right side, title truly centred */
     align-items: center;
     padding: 0 16px 16px 16px;
 }
@@ -58,6 +50,7 @@ body {
 }
 
 .top-bar-side {
+    /* Empty on most pages, holds things like weekly-time on the home page */
 }
 
 .weekly-time {
@@ -78,21 +71,33 @@ body {
    TIMER PAGE
    ============================================ */
 
-.timer-goals-panel {
-    flex: 1;
+/* Goals column: fixed at roughly 35% of the row width.
+   Written as .panel.timer-goals-panel (two classes) for the same
+   reason as the timer panel below, so it can't get overridden by
+   the plain .panel rule further down the file. */
+.panel.timer-goals-panel {
+    flex: 0 0 35%;
+    display: flex;
+    flex-direction: column; /* heading on top, white box fills what's left below it */
 }
 
 .timer-goals-panel .panel-inner {
-    height: 100%;
+    flex: 1; /* fills only the leftover space under the heading, so it can't overflow past the panel */
+    display: flex;
+    align-items: center;
 }
 
-.timer-display-panel {
-    flex: 2;
+/* Timer column: takes the rest of the row (roughly 65%).
+   Written as .panel.timer-display-panel (two classes) so it's more
+   specific than the plain .panel rule further down and always wins,
+   regardless of which one appears later in the file. */
+.panel.timer-display-panel {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    position: relative;
+    justify-content: center; /* vertically centres the clock + quote */
+    position: relative; /* lets the bottom-row controls pin to a corner */
 }
 
 .timer-goals-panel .active-goal-text {
@@ -127,6 +132,8 @@ body {
     margin-right: auto;
 }
 
+/* Just the Exit button, pinned to the bottom-right corner of the
+   timer box, since the timer runs on its own with no pause/skip. */
 .timer-bottom-row {
     position: absolute;
     bottom: 24px;
@@ -141,6 +148,74 @@ body {
 }
 
 /* ============================================
+   REFLECTION PAGE
+   ============================================ */
+
+.panel.reflection-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.reflection-panel form {
+    display: flex;
+    flex-direction: column;
+    flex: 1; /* lets the Accept button sit pinned near the bottom */
+}
+
+.reflection-label {
+    font-size: 20px;
+    text-align: center;
+    margin: 20px 0 12px 0;
+}
+
+/* Classic CSS-only star rating trick: the radio inputs are hidden,
+   and hovering/checking a star colours it plus every star that
+   comes after it in the HTML (which, thanks to row-reverse below,
+   is every star to its LEFT on screen). */
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: 8px;
+}
+
+.star-rating input {
+    display: none;
+}
+
+.star-rating label {
+    font-size: 56px;
+    color: #ccc;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #f0ad4e; /* amber gold */
+}
+
+.reflection-textarea {
+    width: 100%;
+    min-height: 160px;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    background-color: #fff;
+    resize: vertical;
+}
+
+.reflection-accept-row {
+    margin-top: auto; /* pushes Accept down toward the bottom of the panel */
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 20px;
+}
+
+/* ============================================
    PANEL LAYOUT
    ============================================ */
 
@@ -148,12 +223,13 @@ body {
     display: flex;
     gap: 20px;
     margin-bottom: 20px;
-    flex: 1;
+    flex: 1; /* stretches to fill the space below the top bar, so panels
+                reach almost to the bottom of the screen */
 }
 
 .panel {
     flex: 1;
-    background-color: #fbe9e0;
+    background-color: #fbe9e0; /* peach panel colour, stays the same across every palette */
     border-radius: 16px;
     padding: 20px;
 }
@@ -163,12 +239,17 @@ body {
     text-align: center;
 }
 
+/* The white box that sits inside each peach panel, holding the actual
+   content. This is the same idea as .streak-count below, just reused
+   for panels that have more than one line inside them. */
 .panel-inner {
     background-color: #fff;
     border-radius: 12px;
     padding: 16px;
 }
 
+/* Third column: Goal Setting stacked directly above Streak, instead of
+   Streak spanning the full width underneath everything. */
 .column-stack {
     flex: 1;
     display: flex;
@@ -176,10 +257,14 @@ body {
     gap: 20px;
 }
 
+/* Inside the stack, panels shouldn't try to grow/shrink like they do
+   in a normal row, they just take the height their content needs. */
 .column-stack .panel {
     flex: none;
 }
 
+/* Goal Setting panel is now half the column, so tighten up the spacing
+   so 3 goal rows fit comfortably without the panel growing too tall. */
 .goal-panel .panel-inner {
     padding: 10px;
 }
@@ -193,16 +278,14 @@ body {
     margin-bottom: 16px;
 }
 
-.swatch {
+.swatch-img {
     width: 90px;
     height: 45px;
+    object-fit: cover; /* fills the box neatly even if the image isn't exactly this ratio */
+    border-radius: 8px;
     margin: 0 auto 8px auto;
-    border-radius: 30px;
+    display: block;
 }
-
-.swatch-purple { background: linear-gradient(90deg, #000, #4a4a8c, #b7b3e0); }
-.swatch-amber  { background: linear-gradient(90deg, #000, #7a4a1e, #e0b97a); }
-.swatch-blue   { background: linear-gradient(90deg, #000, #274a8c, #a9d1f0); }
 
 /* ============================================
    BUTTONS (shared style for Select / START)
@@ -232,7 +315,7 @@ body {
 }
 
 /* ============================================
-   TIMER PANEL (home page presets)
+   TIMER PANEL
    ============================================ */
 
 .preset-row {
@@ -260,6 +343,8 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
+    /* No background here anymore, .panel-inner already gives the
+       white box behind all 3 rows, matching the storyboard. */
     padding: 6px 4px;
     margin-bottom: 6px;
 }

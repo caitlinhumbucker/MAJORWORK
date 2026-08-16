@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="panel-row">
+
+        <!-- ===== SESSION REFLECTION PANEL ===== -->
+        <section class="panel reflection-panel">
+            <h2>Session Reflection</h2>
+
+            <form action="{{ url_for('submit_reflection') }}" method="post">
+
+                <p class="reflection-label">Rate your last study session.</p>
+
+                <!--
+                    This star rating works with pure CSS, no JavaScript needed.
+                    The 5 radio inputs are written in reverse order (5 down to 1)
+                    so that, combined with flex-direction: row-reverse in the CSS,
+                    clicking any star also highlights every star before it.
+                -->
+                <div class="star-rating">
+                    {% for i in [5, 4, 3, 2, 1] %}
+                    <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}"
+                           {% if last_rating == i %}checked{% endif %}>
+                    <label for="star{{ i }}">&#9733;</label>
+                    {% endfor %}
+                </div>
+
+                <p class="reflection-label">Which concepts do I feel need working on?</p>
+                <textarea name="concepts" class="reflection-textarea"
+                          placeholder="Type here...">{{ last_concepts }}</textarea>
+
+                <div class="reflection-accept-row">
+                    <button type="submit" class="button timer-small-button">Accept</button>
+                </div>
+
+            </form>
+        </section>
+
+    </div>
+{% endblock %}

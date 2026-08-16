@@ -1,21 +1,26 @@
 {
   "selected_palette": "blue",
-  "streak_days": 3,
+  "streak_days": 1,
   "weekly_minutes": 0,
   "timer_minutes": 25,
   "break_minutes": 5,
   "goals": [
     {
-      "text": "",
+      "text": "a",
       "done": false
     },
     {
-      "text": "",
+      "text": "b",
       "done": false
     },
     {
-      "text": "",
+      "text": "c",
       "done": false
     }
-  ]
+  ],
+  "last_reflection": {
+    "rating": 2,
+    "concepts": "ghosti7tr6eewaerst7t8ydzfhyoupfSHAtyuuoSdfzgh"
+  },
+  "last_active_date": "2026-08-16"
 }

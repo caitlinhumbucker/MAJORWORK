@@ -7,6 +7,7 @@ starting a timer preset, and so on).
 """
 
 from flask import Flask, render_template, request, redirect, url_for
+from datetime import date
 import json
 import os
 import random
@@ -17,7 +18,15 @@ DATA_FILE = os.path.join(os.path.dirname(__file__), "data.json")
 QUOTES_FILE = os.path.join(os.path.dirname(__file__), "quotes.txt")
 
 # Colour palettes available from the storyboard.
-PALETTES = ["purple", "amber", "blue"]
+# Order here controls the order they display in on the home page.
+PALETTES = ["purple", "yellow", "blue"]
+
+# Each palette's preview image, matching the actual filenames provided.
+PALETTE_IMAGES = {
+    "purple": "purppalete.png",
+    "yellow": "yelpalete.png",
+    "blue": "bluepalete.png",
+}
 
 # Timer presets shown on the home page: (label, study minutes, break minutes)
 PRESETS = [
@@ -56,6 +65,37 @@ def get_active_goal(goals):
             return goal["text"]
     return None
 
+def update_streak(data):
+    """
+    Updates the streak count based on when the user last completed a
+    study session (tracked as last_active_date). Called when a session
+    is finished, i.e. when the reflection form is submitted.
+
+    - If they already logged a session today, the streak doesn't change,
+      studying multiple times in one day shouldn't inflate it.
+    - If their last session was yesterday, the streak goes up by 1,
+      they've kept it going another day.
+    - If their last session was any earlier than yesterday (or there's
+      no record at all), the streak resets to 1, starting fresh today.
+    """
+    today = date.today().isoformat()
+    last_active = data.get("last_active_date")
+
+    if last_active == today:
+        pass  # already studied today, leave the streak as-is
+    elif last_active is None:
+        data["streak_days"] = 1
+    else:
+        last_date = date.fromisoformat(last_active)
+        days_since = (date.today() - last_date).days
+        if days_since == 1:
+            data["streak_days"] += 1
+        else:
+            data["streak_days"] = 1
+
+    data["last_active_date"] = today
+    return data
+
 
 @app.route("/")
 def home():
@@ -67,6 +107,7 @@ def home():
         weekly_minutes=data["weekly_minutes"],
         goals=data["goals"],
         palettes=PALETTES,
+        palette_images=PALETTE_IMAGES,
         selected_palette=data["selected_palette"],
         presets=PRESETS,
     )
@@ -131,5 +172,32 @@ def timer_page():
     )
 
 
+@app.route("/reflection")
+def reflection_page():
+    """Session reflection page: rate the session and note concepts to work on."""
+    data = load_data()
+    return render_template(
+        "reflection.html",
+        selected_palette=data["selected_palette"],
+        last_rating=data["last_reflection"]["rating"],
+        last_concepts=data["last_reflection"]["concepts"],
+    )
+
+
+@app.route("/submit-reflection", methods=["POST"])
+def submit_reflection():
+    """Called when the user taps Accept on the reflection page."""
+    rating = request.form.get("rating", 0)
+    concepts = request.form.get("concepts", "").strip()
+    data = load_data()
+    data["last_reflection"]["rating"] = int(rating) if rating else 0
+    data["last_reflection"]["concepts"] = concepts
+    data = update_streak(data)  # finishing a session is what counts toward the streak
+    save_data(data)
+    return redirect(url_for("home"))
+
+
 if __name__ == "__main__":
+    # debug=True auto-reloads the page when you save changes to this file.
+    # host="0.0.0.0" makes it reachable from the Pi's touchscreen browser.
     app.run(debug=True, host="0.0.0.0", port=5000)

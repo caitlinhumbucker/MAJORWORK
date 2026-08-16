@@ -10,10 +10,16 @@
         <!-- ===== CUSTOMISATION PANEL ===== -->
         <section class="panel">
             <h2>Customisation</h2>
+            <!-- panel-inner is the single white box that holds all the
+                 content, matching the storyboard. Everything inside it
+                 sits on white instead of each item having its own box. -->
             <div class="panel-inner">
                 {% for palette in palettes %}
                 <div class="swatch-group">
-                    <div class="swatch swatch-{{ palette }}"></div>
+                    <!-- Each palette has its own preview image, looked up
+                         from the palette_images dictionary Python passed in -->
+                    <img src="{{ url_for('static', filename='images/' ~ palette_images[palette]) }}"
+                         alt="{{ palette }} palette preview" class="swatch-img">
                     <a href="{{ url_for('select_palette', palette_name=palette) }}"
                        class="button {% if palette == selected_palette %}button-active{% endif %}">
                         Select
@@ -63,7 +69,7 @@
             <!-- ===== STREAK PANEL ===== -->
             <section class="panel streak-panel">
                 <h2>Streak</h2>
-                <p class="streak-count">{{ streak_days }} Days &#128293;</p>
+                <p class="streak-count">{{ streak_days }} {% if streak_days == 1 %}Day{% else %}Days{% endif %} &#128293;</p>
             </section>
         </div>
 
