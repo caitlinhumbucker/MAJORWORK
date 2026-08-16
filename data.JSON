@@ -6,16 +6,39 @@
   "break_minutes": 5,
   "goals": [
     {
-      "text": "a",
-      "done": false
+      "text": "Math Homework q2",
+      "done": false,
+      "completed_date": null
     },
     {
-      "text": "b",
-      "done": false
+      "text": "Math Homework q2",
+      "done": false,
+      "completed_date": null
     },
     {
-      "text": "c",
-      "done": false
+      "text": "Math Homework q2",
+      "done": false,
+      "completed_date": null
+    },
+    {
+      "text": "",
+      "done": false,
+      "completed_date": null
+    },
+    {
+      "text": "",
+      "done": false,
+      "completed_date": null
+    },
+    {
+      "text": "",
+      "done": false,
+      "completed_date": null
+    },
+    {
+      "text": "",
+      "done": false,
+      "completed_date": null
     }
   ],
   "last_reflection": {

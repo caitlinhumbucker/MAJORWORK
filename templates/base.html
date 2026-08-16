@@ -24,8 +24,11 @@
         <div class="top-bar-side">{% block top_bar_right %}{% endblock %}</div>
     </header>
 
-    <!-- content is the big block where each page's actual body goes -->
+
     {% block content %}{% endblock %}
+
+<div id="onscreen-keyboard" class="onscreen-keyboard"></div>
+<script src="{{ url_for('static', filename='keyboard.js') }}"></script>
 
 </body>
 </html>

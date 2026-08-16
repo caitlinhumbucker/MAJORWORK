@@ -7,9 +7,13 @@
         <section class="panel timer-goals-panel">
             <h2>Goals</h2>
             <div class="panel-inner">
-                <p class="active-goal-text">
-                    {% if active_goal %}{{ active_goal }}{% else %}No active goal set{% endif %}
-                </p>
+                {% if active_goals %}
+                    {% for goal in active_goals %}
+                    <p class="active-goal-text">{{ goal }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p class="active-goal-text">No active goals set</p>
+                {% endif %}
             </div>
         </section>
 

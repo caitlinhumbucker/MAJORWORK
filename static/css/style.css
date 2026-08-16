@@ -1,3 +1,14 @@
+/* ============================================
+   COLOUR VARIABLES
+   Each palette below sets two things: the page background colour and
+   the accent colour (used for the title, the clock, and button
+   outlines). Panels stay cream/peach and the inner boxes stay white
+   across every palette, only the background and accent shift.
+   body[data-palette="..."] switches which set is active, and since
+   every page's <body> tag gets this same attribute (see base.html),
+   the palette applies consistently across Home, Timer and Reflection.
+   ============================================ */
+
 body[data-palette="purple"] {
     --accent: #3b4a9e;
     --bg: #e6e0f8;
@@ -82,9 +93,13 @@ body {
 }
 
 .timer-goals-panel .panel-inner {
-    flex: 1; /* fills only the leftover space under the heading, so it can't overflow past the panel */
+    flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
 }
 
 /* Timer column: takes the rest of the row (roughly 65%).
@@ -232,6 +247,8 @@ body {
     background-color: #fbe9e0; /* peach panel colour, stays the same across every palette */
     border-radius: 16px;
     padding: 20px;
+    display: flex;
+    flex-direction: column; /* heading on top, panel-inner grows to fill whatever's left below it */
 }
 
 .panel h2 {
@@ -246,6 +263,8 @@ body {
     background-color: #fff;
     border-radius: 12px;
     padding: 16px;
+    flex: 1; /* grows to fill the rest of the panel, so the white box
+                always reaches the bottom, same as every other panel */
 }
 
 /* Third column: Goal Setting stacked directly above Streak, instead of
@@ -254,36 +273,55 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 32px; /* bigger gap so Streak doesn't crowd Goal Setting above it */
 }
 
-/* Inside the stack, panels shouldn't try to grow/shrink like they do
-   in a normal row, they just take the height their content needs. */
+/* Inside the stack, Streak stays a fixed, compact height (just enough
+   for its content), while Goal Setting (below) grows to fill whatever
+   space is left, matching the Customisation and Timer columns. */
 .column-stack .panel {
     flex: none;
 }
 
-/* Goal Setting panel is now half the column, so tighten up the spacing
-   so 3 goal rows fit comfortably without the panel growing too tall. */
+/* Written as 3 classes together (.column-stack .panel.goal-panel) so
+   it's more specific than the flex:none rule above and reliably wins,
+   the same fix used earlier for the timer page panels. */
+.column-stack .panel.goal-panel {
+    flex: 1;
+}
+
+/* Goal Setting now holds 7 rows in less space, so the spacing is
+   tightened up to fit them without the panel overflowing. */
 .goal-panel .panel-inner {
-    padding: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly; /* spreads all 7 goal rows evenly across
+                                       the full height instead of bunching
+                                       them at the top */
 }
 
 /* ============================================
    CUSTOMISATION PANEL
    ============================================ */
 
+.customisation-panel .panel-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly; /* spreads the 3 palettes evenly across
+                                       the whole white box, not just the top */
+}
+
 .swatch-group {
     text-align: center;
-    margin-bottom: 16px;
 }
 
 .swatch-img {
-    width: 90px;
-    height: 45px;
-    object-fit: cover; /* fills the box neatly even if the image isn't exactly this ratio */
-    border-radius: 8px;
-    margin: 0 auto 8px auto;
+    width: 150px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 0 auto 10px auto;
     display: block;
 }
 
@@ -342,11 +380,11 @@ body {
 .goal-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    /* No background here anymore, .panel-inner already gives the
-       white box behind all 3 rows, matching the storyboard. */
-    padding: 6px 4px;
-    margin-bottom: 6px;
+    gap: 6px;
+    /* No background here, .panel-inner already gives the white box
+       behind all the rows, matching the storyboard. Spacing between
+       rows now comes from space-evenly on the parent, not a margin here. */
+    padding: 3px 4px;
 }
 
 .goal-row:not(:last-child) {
@@ -363,14 +401,14 @@ body {
 }
 
 .icon-button {
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    font-size: 16px;
+    font-size: 13px;
     border: none;
     cursor: pointer;
 }
@@ -402,4 +440,55 @@ body {
     font-weight: bold;
     padding: 16px;
     margin: 0;
+}
+
+.onscreen-keyboard {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #2b2b2b;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: translateY(100%);
+    transition: transform 0.2s ease-out;
+    z-index: 1000;
+}
+
+.onscreen-keyboard.keyboard-visible {
+    transform: translateY(0);
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.keyboard-key {
+    flex: 1;
+    max-width: 60px;
+    padding: 14px 0;
+    background-color: #4a4a4a;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.keyboard-key:active {
+    background-color: #666;
+}
+
+.keyboard-key-space {
+    max-width: 300px;
+    flex: 3;
+}
+
+.keyboard-key-wide {
+    max-width: 100px;
+    flex: 1.5;
 }

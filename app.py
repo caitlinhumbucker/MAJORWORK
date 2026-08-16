@@ -58,12 +58,38 @@ def load_random_quote():
     return random.choice(quotes)
 
 
-def get_active_goal(goals):
-    """Return the text of the first goal that isn't marked done yet."""
+def get_active_goals(goals):
+    """Return the text of every goal that isn't marked done yet and isn't empty."""
+    return [goal["text"] for goal in goals if not goal["done"] and goal["text"]]
+
+def add_goal_from_concepts(data, concepts_text):
+    """
+    Turns the "concepts to work on" text from the reflection page into
+    a new goal. If any goal slot is empty, it's used. If every slot is
+    already full, the goal with the oldest created_date is replaced,
+    so the goal list always favours what's been set most recently.
+    """
+    today = date.today().isoformat()
+    goals = data["goals"]
+
+    # First choice: an empty slot, nothing gets overwritten
     for goal in goals:
-        if not goal["done"] and goal["text"]:
-            return goal["text"]
-    return None
+        if not goal["text"]:
+            goal["text"] = concepts_text
+            goal["done"] = False
+            goal["completed_date"] = None
+            goal["created_date"] = today
+            return data
+
+    # No empty slot, replace whichever goal has the oldest created_date.
+    # A goal with no created_date at all (shouldn't normally happen, but
+    # just in case) is treated as the oldest of all, so it gets picked first.
+    oldest_goal = min(goals, key=lambda g: g.get("created_date") or "0001-01-01")
+    oldest_goal["text"] = concepts_text
+    oldest_goal["done"] = False
+    oldest_goal["completed_date"] = None
+    oldest_goal["created_date"] = today
+    return data
 
 def update_streak(data):
     """
@@ -101,6 +127,7 @@ def update_streak(data):
 def home():
     """Home page: shows streak, weekly time, goals, palette and timer presets."""
     data = load_data()
+    data = clear_stale_completed_goals(data)
     return render_template(
         "home.html",
         streak_days=data["streak_days"],
@@ -112,6 +139,24 @@ def home():
         presets=PRESETS,
     )
 
+def clear_stale_completed_goals(data):
+    """
+    Goals ticked done stay visible (as a small confirmation) for the
+    rest of the day they were completed. Called every time the home
+    page loads: any goal that was marked done on an earlier day gets
+    wiped clean, freeing up that slot for a new goal.
+    """
+    today = date.today().isoformat()
+    changed = False
+    for goal in data["goals"]:
+        if goal["done"] and goal.get("completed_date") and goal["completed_date"] != today:
+            goal["text"] = ""
+            goal["done"] = False
+            goal["completed_date"] = None
+            changed = True
+    if changed:
+        save_data(data)
+    return data
 
 @app.route("/select-palette/<palette_name>")
 def select_palette(palette_name):
@@ -125,12 +170,14 @@ def select_palette(palette_name):
 
 @app.route("/edit-goal/<int:goal_id>", methods=["POST"])
 def edit_goal(goal_id):
-    """Called when the user submits new text for one of the 3 goal slots."""
+    """Called when the user submits new text for one of the goal slots."""
     new_text = request.form.get("goal_text", "").strip()
     data = load_data()
     if 0 <= goal_id < len(data["goals"]):
         data["goals"][goal_id]["text"] = new_text
-        data["goals"][goal_id]["done"] = False  # editing a goal resets it to not done
+        data["goals"][goal_id]["done"] = False
+        data["goals"][goal_id]["completed_date"] = None
+        data["goals"][goal_id]["created_date"] = date.today().isoformat() if new_text else None
         save_data(data)
     return redirect(url_for("home"))
 
@@ -140,7 +187,12 @@ def toggle_goal(goal_id):
     """Called when the user taps the tick/cross icon to mark a goal done or not done."""
     data = load_data()
     if 0 <= goal_id < len(data["goals"]):
-        data["goals"][goal_id]["done"] = not data["goals"][goal_id]["done"]
+        goal = data["goals"][goal_id]
+        goal["done"] = not goal["done"]
+        # Record today's date the moment it's ticked done, so
+        # clear_stale_completed_goals() knows when to remove it later.
+        # Untick it and that record clears too.
+        goal["completed_date"] = date.today().isoformat() if goal["done"] else None
         save_data(data)
     return redirect(url_for("home"))
 
@@ -160,13 +212,13 @@ def start_timer(study_minutes, break_minutes):
 
 @app.route("/timer")
 def timer_page():
-    """Timer page: shows the countdown, the active goal, and a motivational quote."""
+    """Timer page: shows the countdown, the active goals, and a motivational quote."""
     data = load_data()
     return render_template(
         "timer.html",
         study_minutes=data["timer_minutes"],
         break_minutes=data["break_minutes"],
-        active_goal=get_active_goal(data["goals"]),
+        active_goals=get_active_goals(data["goals"]),
         quote=load_random_quote(),
         selected_palette=data["selected_palette"],
     )
@@ -184,7 +236,6 @@ def reflection_page():
     )
 
 
-@app.route("/submit-reflection", methods=["POST"])
 def submit_reflection():
     """Called when the user taps Accept on the reflection page."""
     rating = request.form.get("rating", 0)
@@ -192,7 +243,9 @@ def submit_reflection():
     data = load_data()
     data["last_reflection"]["rating"] = int(rating) if rating else 0
     data["last_reflection"]["concepts"] = concepts
-    data = update_streak(data)  # finishing a session is what counts toward the streak
+    data = update_streak(data)
+    if concepts:
+        data = add_goal_from_concepts(data, concepts)
     save_data(data)
     return redirect(url_for("home"))
 
