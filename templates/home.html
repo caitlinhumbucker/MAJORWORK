@@ -6,18 +6,11 @@
 
 {% block content %}
     <div class="panel-row">
-
-        <!-- ===== CUSTOMISATION PANEL ===== -->
         <section class="panel customisation-panel">
             <h2>Customisation</h2>
-            <!-- panel-inner is the single white box that holds all the
-                 content, matching the storyboard. Everything inside it
-                 sits on white instead of each item having its own box. -->
             <div class="panel-inner">
                 {% for palette in palettes %}
                 <div class="swatch-group">
-                    <!-- Each palette has its own preview image, looked up
-                         from the palette_images dictionary Python passed in -->
                     <img src="{{ url_for('static', filename='images/' ~ palette_images[palette]) }}"
                          alt="{{ palette }} palette preview" class="swatch-img">
                     <a href="{{ url_for('select_palette', palette_name=palette) }}"
@@ -29,7 +22,6 @@
             </div>
         </section>
 
-        <!-- ===== TIMER PANEL ===== -->
         <section class="panel">
             <h2>Timer</h2>
             <div class="panel-inner">
@@ -48,7 +40,6 @@
             </div>
         </section>
 
-        <!-- ===== THIRD COLUMN: Goal Setting stacked above Streak ===== -->
         <div class="column-stack">
             <section class="panel goal-panel">
                 <h2>Goal Setting</h2>
@@ -66,7 +57,6 @@
                 </div>
             </section>
 
-            <!-- ===== STREAK PANEL ===== -->
             <section class="panel streak-panel">
                 <h2>Streak</h2>
                 <p class="streak-count">{{ streak_days }} {% if streak_days == 1 %}Day{% else %}Days{% endif %} &#128293;</p>
@@ -75,3 +65,8 @@
 
     </div>
 {% endblock %}
+
+
+
+
+x

@@ -1,11 +1,3 @@
-"""
-Study Buddy - Home Page Backend
---------------------------------
-This file uses Flask (a Python web framework) to serve the pages and
-handle button clicks (selecting a colour palette, editing a goal,
-starting a timer preset, and so on).
-"""
-
 from flask import Flask, render_template, request, redirect, url_for
 from datetime import date
 import json
@@ -17,8 +9,6 @@ app = Flask(__name__)
 DATA_FILE = os.path.join(os.path.dirname(__file__), "data.json")
 QUOTES_FILE = os.path.join(os.path.dirname(__file__), "quotes.txt")
 
-# Colour palettes available from the storyboard.
-# Order here controls the order they display in on the home page.
 PALETTES = ["purple", "yellow", "blue"]
 
 # Each palette's preview image, matching the actual filenames provided.
@@ -62,6 +52,7 @@ def get_active_goals(goals):
     """Return the text of every goal that isn't marked done yet and isn't empty."""
     return [goal["text"] for goal in goals if not goal["done"] and goal["text"]]
 
+
 def add_goal_from_concepts(data, concepts_text):
     """
     Turns the "concepts to work on" text from the reflection page into
@@ -82,8 +73,6 @@ def add_goal_from_concepts(data, concepts_text):
             return data
 
     # No empty slot, replace whichever goal has the oldest created_date.
-    # A goal with no created_date at all (shouldn't normally happen, but
-    # just in case) is treated as the oldest of all, so it gets picked first.
     oldest_goal = min(goals, key=lambda g: g.get("created_date") or "0001-01-01")
     oldest_goal["text"] = concepts_text
     oldest_goal["done"] = False
@@ -91,16 +80,13 @@ def add_goal_from_concepts(data, concepts_text):
     oldest_goal["created_date"] = today
     return data
 
+
 def update_streak(data):
     """
     Updates the streak count based on when the user last completed a
-    study session (tracked as last_active_date). Called when a session
-    is finished, i.e. when the reflection form is submitted.
+    study session. Called when the reflection form is submitted.
 
-    - If they already logged a session today, the streak doesn't change,
-      studying multiple times in one day shouldn't inflate it.
     - If their last session was yesterday, the streak goes up by 1,
-      they've kept it going another day.
     - If their last session was any earlier than yesterday (or there's
       no record at all), the streak resets to 1, starting fresh today.
     """
@@ -108,7 +94,7 @@ def update_streak(data):
     last_active = data.get("last_active_date")
 
     if last_active == today:
-        pass  # already studied today, leave the streak as-is
+        pass  
     elif last_active is None:
         data["streak_days"] = 1
     else:
@@ -123,21 +109,31 @@ def update_streak(data):
     return data
 
 
-@app.route("/")
-def home():
-    """Home page: shows streak, weekly time, goals, palette and timer presets."""
-    data = load_data()
-    data = clear_stale_completed_goals(data)
-    return render_template(
-        "home.html",
-        streak_days=data["streak_days"],
-        weekly_minutes=data["weekly_minutes"],
-        goals=data["goals"],
-        palettes=PALETTES,
-        palette_images=PALETTE_IMAGES,
-        selected_palette=data["selected_palette"],
-        presets=PRESETS,
-    )
+def get_week_key(day=None):
+    """
+    Returns a string like "2026-W34" identifying which calendar week a
+    date falls in (Monday to Sunday). Two dates in the same week
+    always produce the same key, which is what lets add_study_minutes()
+    below tell whether it's still the same week or a new one has started.
+    """
+    day = day or date.today()
+    year, week, _ = day.isocalendar()
+    return f"{year}-W{week}"
+
+
+def add_study_minutes(data, minutes):
+    """
+    Adds completed study minutes to the weekly total. If the stored
+    total is from a previous week, it resets to 0 first, so the number
+    always reflects only the current week's studying.
+    """
+    current_week = get_week_key()
+    if data.get("current_week") != current_week:
+        data["weekly_minutes"] = 0
+        data["current_week"] = current_week
+    data["weekly_minutes"] += minutes
+    return data
+
 
 def clear_stale_completed_goals(data):
     """
@@ -157,6 +153,24 @@ def clear_stale_completed_goals(data):
     if changed:
         save_data(data)
     return data
+
+
+@app.route("/")
+def home():
+    """Home page: shows streak, weekly time, goals, palette and timer presets."""
+    data = load_data()
+    data = clear_stale_completed_goals(data)
+    return render_template(
+        "home.html",
+        streak_days=data["streak_days"],
+        weekly_minutes=data["weekly_minutes"],
+        goals=data["goals"],
+        palettes=PALETTES,
+        palette_images=PALETTE_IMAGES,
+        selected_palette=data["selected_palette"],
+        presets=PRESETS,
+    )
+
 
 @app.route("/select-palette/<palette_name>")
 def select_palette(palette_name):
@@ -189,9 +203,6 @@ def toggle_goal(goal_id):
     if 0 <= goal_id < len(data["goals"]):
         goal = data["goals"][goal_id]
         goal["done"] = not goal["done"]
-        # Record today's date the moment it's ticked done, so
-        # clear_stale_completed_goals() knows when to remove it later.
-        # Untick it and that record clears too.
         goal["completed_date"] = date.today().isoformat() if goal["done"] else None
         save_data(data)
     return redirect(url_for("home"))
@@ -224,6 +235,21 @@ def timer_page():
     )
 
 
+@app.route("/log-study-minutes", methods=["POST"])
+def log_study_minutes():
+    """
+    Called by timer.js the moment a study block naturally counts down
+    to zero. Only fires for completed study time, never for breaks,
+    and never if the user exits partway through, since it's the
+    countdown reaching 0 itself that triggers this, not any button.
+    """
+    minutes = request.json.get("minutes", 0) if request.is_json else int(request.form.get("minutes", 0))
+    data = load_data()
+    data = add_study_minutes(data, minutes)
+    save_data(data)
+    return {"weekly_minutes": data["weekly_minutes"]}
+
+
 @app.route("/reflection")
 def reflection_page():
     """Session reflection page: rate the session and note concepts to work on."""
@@ -236,6 +262,7 @@ def reflection_page():
     )
 
 
+@app.route("/submit-reflection", methods=["POST"])
 def submit_reflection():
     """Called when the user taps Accept on the reflection page."""
     rating = request.form.get("rating", 0)
@@ -251,6 +278,4 @@ def submit_reflection():
 
 
 if __name__ == "__main__":
-    # debug=True auto-reloads the page when you save changes to this file.
-    # host="0.0.0.0" makes it reachable from the Pi's touchscreen browser.
     app.run(debug=True, host="0.0.0.0", port=5000)

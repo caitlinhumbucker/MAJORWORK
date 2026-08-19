@@ -1,14 +1,3 @@
-/* ============================================
-   COLOUR VARIABLES
-   Each palette below sets two things: the page background colour and
-   the accent colour (used for the title, the clock, and button
-   outlines). Panels stay cream/peach and the inner boxes stay white
-   across every palette, only the background and accent shift.
-   body[data-palette="..."] switches which set is active, and since
-   every page's <body> tag gets this same attribute (see base.html),
-   the palette applies consistently across Home, Timer and Reflection.
-   ============================================ */
-
 body[data-palette="purple"] {
     --accent: #3b4a9e;
     --bg: #e6e0f8;
@@ -24,13 +13,9 @@ body[data-palette="blue"] {
     --bg: #cfe3f7;
 }
 
-/* ============================================
-   BASE PAGE STYLING
-   ============================================ */
-
 * {
     box-sizing: border-box;
-    font-family: "Georgia", serif; /* placeholder font, swap for your chosen one */
+    font-family: "Georgia", serif;
 }
 
 body {
@@ -42,9 +27,7 @@ body {
     flex-direction: column; /* top bar, then panel-row stacked below it */
 }
 
-/* ============================================
-   TOP BAR
-   ============================================ */
+/* TOP BAR*/
 
 .top-bar {
     display: grid;
@@ -61,7 +44,7 @@ body {
 }
 
 .top-bar-side {
-    /* Empty on most pages, holds things like weekly-time on the home page */
+    /* Empty on most pages*/
 }
 
 .weekly-time {
@@ -78,14 +61,7 @@ body {
     padding: 8px 20px;
 }
 
-/* ============================================
-   TIMER PAGE
-   ============================================ */
-
-/* Goals column: fixed at roughly 35% of the row width.
-   Written as .panel.timer-goals-panel (two classes) for the same
-   reason as the timer panel below, so it can't get overridden by
-   the plain .panel rule further down the file. */
+/* TIMER PAGE */
 .panel.timer-goals-panel {
     flex: 0 0 35%;
     display: flex;
@@ -102,10 +78,7 @@ body {
     text-align: center;
 }
 
-/* Timer column: takes the rest of the row (roughly 65%).
-   Written as .panel.timer-display-panel (two classes) so it's more
-   specific than the plain .panel rule further down and always wins,
-   regardless of which one appears later in the file. */
+/* Timer column */
 .panel.timer-display-panel {
     flex: 1;
     display: flex;
@@ -162,9 +135,7 @@ body {
     text-decoration: none;
 }
 
-/* ============================================
-   REFLECTION PAGE
-   ============================================ */
+/* REFLECTION PAGE*/
 
 .panel.reflection-panel {
     display: flex;
@@ -230,9 +201,7 @@ body {
     padding-top: 20px;
 }
 
-/* ============================================
-   PANEL LAYOUT
-   ============================================ */
+/* PANEL LAYOUT*/
 
 .panel-row {
     display: flex;
@@ -301,9 +270,7 @@ body {
                                        them at the top */
 }
 
-/* ============================================
-   CUSTOMISATION PANEL
-   ============================================ */
+/* CUSTOMISATION PANEL*/
 
 .customisation-panel .panel-inner {
     display: flex;
@@ -352,9 +319,7 @@ body {
     font-size: 20px;
 }
 
-/* ============================================
-   TIMER PANEL
-   ============================================ */
+/* TIMER PANEL*/
 
 .preset-row {
     display: flex;
@@ -373,9 +338,7 @@ body {
     text-align: center;
 }
 
-/* ============================================
-   GOAL SETTING PANEL
-   ============================================ */
+/* GOAL SETTING PANEL*/
 
 .goal-row {
     display: flex;
@@ -428,9 +391,7 @@ body {
     color: #000;
 }
 
-/* ============================================
-   STREAK PANEL
-   ============================================ */
+/* STREAK PANEL*/
 
 .streak-count {
     background-color: #fff;
