@@ -1,16 +1,16 @@
 {
   "selected_palette": "blue",
-  "streak_days": 1,
+  "streak_days": 0,
   "weekly_minutes": 0,
   "current_week": null,
   "timer_minutes": 25,
   "break_minutes": 5,
   "goals": [
     {
-      "text": "CHICEKN butt",
+      "text": "",
       "done": false,
       "completed_date": null,
-      "created_date": "2026-08-20"
+      "created_date": null
     },
     {
       "text": "",
@@ -50,8 +50,8 @@
     }
   ],
   "last_reflection": {
-    "rating": 2,
-    "concepts": "CHICEKN butt"
+    "rating": 0,
+    "concepts": ""
   },
-  "last_active_date": "2026-08-20"
+  "last_active_date": null
 }

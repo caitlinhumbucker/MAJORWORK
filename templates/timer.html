@@ -3,9 +3,9 @@
 {% block content %}
     <div class="panel-row">
 
-        <!-- ===== GOALS PANEL ===== -->
         <section class="panel timer-goals-panel">
             <h2>Goals</h2>
+
             <div class="panel-inner">
                 {% if active_goals %}
                     {% for goal in active_goals %}
@@ -16,16 +16,19 @@
                 {% endif %}
             </div>
         </section>
-
-        <!-- ===== TIMER PANEL: clock, quote, and the small controls in the corner ===== -->
         <section class="panel timer-display-panel">
+
             <div class="timer-center">
+                <p id="timer-mode" class="timer-mode-label">STUDY TIME</p>
                 <p id="timer-clock" class="timer-clock">00:00:00</p>
-                <p class="quote-text">{{ quote }}</p>
+                <p id="timer-message" class="quote-text">{{ quote }}</p>
             </div>
 
             <div class="timer-bottom-row">
-                <a href="{{ url_for('reflection_page') }}" class="button timer-small-button">Exit</a>
+                <a href="{{ url_for('reflection_page') }}"
+                   class="button timer-small-button">
+                    Exit
+                </a>
             </div>
         </section>
 
@@ -33,7 +36,12 @@
     <div id="timer-data"
          data-study-minutes="{{ study_minutes }}"
          data-break-minutes="{{ break_minutes }}"
-         style="display: none;"></div>
+         style="display: none;">
+    </div>
 
     <script src="{{ url_for('static', filename='timer.js') }}"></script>
 {% endblock %}
+
+
+
+

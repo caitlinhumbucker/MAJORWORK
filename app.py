@@ -261,7 +261,6 @@ def reflection_page():
         last_concepts=data["last_reflection"]["concepts"],
     )
 
-
 @app.route("/submit-reflection", methods=["POST"])
 def submit_reflection():
     """Called when the user taps Accept on the reflection page."""

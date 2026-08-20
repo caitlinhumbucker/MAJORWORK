@@ -3,7 +3,7 @@
 {% block content %}
     <div class="panel-row">
 
-        <!-- ===== SESSION REFLECTION PANEL ===== -->
+        <!-- SESSION REFLECTION PANEL-->
         <section class="panel reflection-panel">
             <h2>Session Reflection</h2>
 
@@ -11,12 +11,7 @@
 
                 <p class="reflection-label">Rate your last study session.</p>
 
-                <!--
-                    This star rating works with pure CSS, no JavaScript needed.
-                    The 5 radio inputs are written in reverse order (5 down to 1)
-                    so that, combined with flex-direction: row-reverse in the CSS,
-                    clicking any star also highlights every star before it.
-                -->
+                <!-- Clicking any star highlights every star before it. -->
                 <div class="star-rating">
                     {% for i in [5, 4, 3, 2, 1] %}
                     <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}"
@@ -38,3 +33,7 @@
 
     </div>
 {% endblock %}
+
+
+
+
